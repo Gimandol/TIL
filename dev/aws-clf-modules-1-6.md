@@ -1,109 +1,141 @@
-# AWS Cloud Practitioner Essentials (CLF-C02) — Module 1~6 핵심 정리
+# AWS CLF-C02 시험 실전 정리 — Module 1~6 (핵심 비교 · 함정 · 미니 퀴즈)
 
-> 작성일: `2026-12-13` | 태그: `#aws` `#clf-c02` `#cloud` `#networking` `#storage`
+> 작성일: `2026-12-13` | 태그: `#aws` `#clf-c02` `#exam-prep` `#cloud` `#networking` `#storage`
 
-AWS Skill Builder `AWS Cloud Practitioner Essentials` (13모듈 과정) 중 **Module 1 ~ Module 6** 핵심 개념과 시험 빈출 비교 포인트 정리.
-
----
-
-## Module 1. Introduction to the Cloud (클라우드 개요)
-- **클라우드 컴퓨팅 정의:** IT 리소스를 인터넷을 통해 **온디맨드(On-Demand)** 로 제공하고, 사용한 만큼만 지불(Pay-as-you-go)하는 모델
-- **배포 모델 (Deployment Models):**
-  - **Cloud-based (All-in Cloud):** 모든 애플리케이션을 클라우드에서 실행/신규 구축
-  - **On-premises (Private Cloud):** 자체 데이터센터에 가상화·리소스 관리 도구로 배포
-  - **Hybrid:** 온프레미스 인프라와 클라우드 리소스를 연계 운영
-- **클라우드의 6가지 장점:**
-  1. 고정 비용 → 가변 비용 전환 (CapEx → OpEx)
-  2. 규모의 경제로 인한 비용 절감
-  3. 용량 예측 불필요 (탄력적 확장/축소)
-  4. 속도 및 민첩성 향상
-  5. 데이터센터 운영·유지보수 투자 중단
-  6. 몇 분 만에 전 세계 배포 가능
+AWS Skill Builder `AWS Cloud Practitioner Essentials` (13모듈 과정) **Module 1 ~ Module 6** 내용을 **CLF-C02 실전 문제 풀이 기준**으로 압축 정리한 노트.
 
 ---
 
-## Module 2. Compute in the Cloud (EC2 & 확장성)
-- **Amazon EC2 (Elastic Compute Cloud):** 크기 조정이 가능한 가상 서버 제공
-- **주요 인스턴스 패밀리:**
-  - `General Purpose` (범용): 컴퓨팅·메모리·네트워킹 균형 (웹 서버, 코드 리포지토리)
-  - `Compute Optimized` (컴퓨팅 최적화): 고성능 프로세서 (배치 처리, 고트래픽 웹/게임 서버)
-  - `Memory Optimized` (메모리 최적화): 대용량 메모리 데이터셋 처리 (고성능 DB, 인메모리 캐시)
-  - `Accelerated Computing` (가속 컴퓨팅): GPU/FPGA 등 하드웨어 가속 (ML, 그래픽)
-  - `Storage Optimized` (스토리지 최적화): 높은 순차 읽기/쓰기 IOPS (데이터 웨어하우스, 분산 파일시스템)
-- **EC2 요금 모델 비교:**
+## 1. 문제 키워드 → 정답 서비스 매핑 (초고속 치트시트)
 
-| 요금 옵션 | 특징 | 적합한 워크로드 |
+실전 문제 지문에 아래 키워드가 보이면 바로 대응되는 서비스를 떠올릴 것:
+
+| 지문 키워드 | 정답 서비스 / 개념 |
+| :--- | :--- |
+| 고정비(CapEx) → 변동비(OpEx), 용량 예측 불필요, 규모의 경제 | **클라우드 컴퓨팅 6가지 장점** |
+| 약정 없음, 단기·예측 불가 트래픽 | **EC2 On-Demand** |
+| 1/3년 사용량(\$/시간) 약정, **EC2·Fargate·Lambda 걸쳐 유연 적용** | **Compute Savings Plans** |
+| 1/3년 특정 인스턴스 유형/리전 약정, 안정적 상시 워크로드 | **Reserved Instances (RI)** |
+| **중단 허용(Fault-tolerant)**, 배치/분석, 최대 **90% 할인** | **EC2 Spot Instances** |
+| 기존 소켓/코어 라이선스(**BYOL**), 물리 서버 단독 점유, 규정 준수 | **EC2 Dedicated Hosts** |
+| 트래픽 증감에 맞춰 EC2 **자동 추가/제거** | **Amazon EC2 Auto Scaling** |
+| 들어오는 트래픽을 여러 EC2/타깃에 **분산**, 단일 진입점 | **Elastic Load Balancing (ELB)** |
+| 컴포넌트 간 **느슨한 결합(Decoupling)**, 메시지 **큐(Queue)** | **Amazon SQS** |
+| **Pub/Sub**, 하나의 이벤트/알림을 **여러 구독자(이메일·SMS·SQS·Lambda)** 에게 동시 발송 | **Amazon SNS** |
+| 서버 관리 없이 **이벤트 기반 코드 실행** (최대 15분) | **AWS Lambda** |
+| AWS 네이티브 컨테이너 관리 / 관리형 Kubernetes | **Amazon ECS** / **Amazon EKS** |
+| **EC2 호스트 관리 없이** ECS/EKS 컨테이너 실행 (**서버리스 컨테이너**) | **AWS Fargate** |
+| 리전 선택 4대 기준 | **규정 준수(Compliance) · 지연 시간(Latency) · 서비스 가용성 · 요금** |
+| 물리적으로 분리된 데이터센터, 다중 배치로 **고가용성(HA)** 확보 | **Availability Zone (AZ)** |
+| 전 세계 사용자 근처에 정적/동적 콘텐츠 **캐싱**, 지연 시간 단축 | **Amazon CloudFront (Edge Location)** |
+| 온프레미스 데이터센터 내부에 AWS 물리 랙/서비스 직접 배치 | **AWS Outposts** |
+| 논리적으로 격리된 가상 네트워크 | **Amazon VPC** |
+| 퍼블릭 서브넷 ↔ 인터넷 직접 연결 관문 | **Internet Gateway (IGW)** |
+| 프라이빗 서브넷의 인스턴스가 **외부 인터넷으로 아웃바운드 통신** (패치 등) | **NAT Gateway** |
+| 공용 인터넷 경유 암호화 연결 vs **전용 물리 회선(저지연·고대역폭)** | **Site-to-Site VPN** vs **AWS Direct Connect** |
+| 도메인 이름 ↔ IP 변환 (**DNS**), 상태 확인 기반 라우팅 | **Amazon Route 53** |
+| **인스턴스 단위**, Stateful, **Allow 규칙만** 지원 | **Security Group (보안 그룹)** |
+| **서브넷 단위**, Stateless, **Allow + Deny(특정 IP 차단)** 지원 | **Network ACL (NACL)** |
+| 호스트 물리 디스크 직결, **임시(Ephemeral)** 고속 버퍼·캐시 (중지 시 소멸) | **EC2 Instance Store** |
+| 단일 EC2용 **영구 블록 스토리지** (동일 AZ, S3에 스냅샷 백업) | **Amazon EBS** |
+| **다중 AZ의 여러 EC2**에서 동시 마운트하는 관리형 Linux 파일 시스템(NFS) | **Amazon EFS** |
+| 무제한 **객체 스토리지**, **11 9s(99.999999999%) 내구성**, 리전 단위 | **Amazon S3** |
+| 액세스 패턴을 모르거나 불규칙하게 변할 때 자동 비용 최적화 | **S3 Intelligent-Tiering** |
+| 드물게 조회하지만 **즉시 액세스** 필요 / 재생성 가능한 저비용 단일 AZ | **S3 Standard-IA** / **S3 One Zone-IA** |
+| 장기 보관 아카이브 (**밀리초 / 분~시간 / 12시간·최저가**) | **S3 Glacier Instant / Flexible / Deep Archive** |
+
+---
+
+## 2. 시험 빈출 비교표 (헷갈리는 3대 영역)
+
+### A. Security Group vs. Network ACL (Module 5)
+| 비교 항목 | Security Group | Network ACL (NACL) |
 | :--- | :--- | :--- |
-| **On-Demand** | 약정 없음, 초/시간 단위 과금 | 단기·불규칙·예측 불가 워크로드 |
-| **Savings Plans** | 1년/3년 일정 사용량(\$/시간) 약정, 최대 72% 절감 | EC2·Fargate·Lambda 걸쳐 유연하게 비용 절감 |
-| **Reserved Instances** | 1년/3년 특정 인스턴스 속성 약정, 최대 72% 절감 | 안정적·예측 가능한 상시 워크로드 |
-| **Spot Instances** | 유휴 용량 최대 90% 할인, 2분 전 알림 후 중단 가능 | 중단 허용 배치·분석·테스트 작업 |
-| **Dedicated Hosts** | 물리 서버 전체 점유 (BYOL, 규정 준수) | 소켓/코어 기반 라이선스·엄격한 규제 |
+| **적용 범위** | 인스턴스(ENI) 레벨 | 서브넷 레벨 |
+| **상태 유지** | **Stateful** (인바운드 허용 시 응답 자동 허용) | **Stateless** (인바운드·아웃바운드 각각 규칙 필요) |
+| **허용/거부 규칙** | **Allow만 가능** (기본 전체 거부) | **Allow + Deny 모두 가능** |
+| **규칙 평가** | 모든 규칙을 종합 평가 | **낮은 번호부터 순서대로** 평가 (일치 시 종료) |
+| **실전 출제 포인트** | 기본 방화벽 역할 | **"특정 악성 IP 대역을 명시적으로 차단(Deny)"** 나오면 무조건 NACL |
 
-- **확장성 & 트래픽 분산:**
-  - **Amazon EC2 Auto Scaling:** 수요 변화에 따라 인스턴스 수를 자동 증감 (Dynamic / Predictive Scaling)
-  - **Elastic Load Balancing (ELB):** 들어오는 트래픽을 여러 대상(EC2 등)에 자동 분산, 단일 진입점 제공
+### B. EBS vs. EFS vs. S3 vs. Instance Store (Module 6)
+| 서비스 | 스토리지 유형 | 범위(Scope) | 영구성 | 핵심 실전 포인트 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Instance Store** | 블록 (임시) | 단일 EC2 호스트 | **비영구** (중지/종료 시 삭제) | 버퍼·캐시·스크래치 데이터 |
+| **Amazon EBS** | 블록 (영구) | **단일 AZ** (단일 EC2 연결) | 영구 (EC2 종료 후에도 유지 가능) | OS 부트 볼륨, EC2 위 DB, 스냅샷은 S3 저장 |
+| **Amazon EFS** | 파일 (NFS) | **리전 (다중 AZ 공유)** | 영구 | 여러 Linux EC2가 **동시에 파일 공유**, 자동 확장 |
+| **Amazon S3** | 객체 (Object) | **리전 (다중 AZ 자동 복제)** | 영구 (**11 9s** 내구성) | 정적 웹사이트, 이미지/영상, 데이터 레이크, 백업 |
 
----
-
-## Module 3. Exploring Compute Services (메시징 · 서버리스 · 컨테이너)
-- **애플리케이션 분리 (Decoupling) 메시징:**
-  - **Amazon SQS (Simple Queue Service):** 메시지 **큐(Queue)** 기반 비동기 처리 (컴포넌트 간 느슨한 결합)
-  - **Amazon SNS (Simple Notification Service):** **Pub/Sub** 모델로 단일 토픽에서 여러 구독자(이메일, SMS, SQS, Lambda 등)에게 동시 발행
-- **서버리스 (Serverless):**
-  - **AWS Lambda:** 서버 프로비저닝 없이 이벤트 기반으로 코드 실행 (최대 실행 시간 15분, 요청 수·실행 시간 기준 과금)
-- **컨테이너 (Containers):**
-  - **Amazon ECS:** AWS 네이티브 컨테이너 오케스트레이션
-  - **Amazon EKS:** 관리형 Kubernetes 서비스
-  - **AWS Fargate:** ECS/EKS용 **서버리스 컴퓨팅 엔진** (EC2 호스트 관리 불필요)
+### C. S3 스토리지 클래스 (조회 속도 vs 비용)
+```
+[자주 액세스 / 비쌈]                                           [장기 아카이브 / 최저가]
+S3 Standard → Intelligent-Tiering → Standard-IA / One Zone-IA → Glacier Instant → Glacier Flexible → Glacier Deep Archive
+                                                                  (밀리초)         (분~시간)          (최대 12시간)
+```
 
 ---
 
-## Module 4. Going Global (글로벌 인프라)
-- **Region (리전):** 전 세계 지리적 영역. 선택 기준 4가지 = **규정 준수(Compliance), 지연 시간(Latency), 서비스 가용성, 요금(Pricing)**
-- **Availability Zone (AZ, 가용 영역):** 리전 내 물리적으로 분리된 1개 이상의 데이터센터 (독립 전력·냉각·네트워크, 고속 광섬유 연결 → 다중 AZ 배치로 고가용성 확보)
-- **Edge Locations (엣지 로케이션):** **Amazon CloudFront (CDN)** 가 콘텐츠를 사용자 가까이에 캐싱하여 지연 시간 단축, **Amazon Route 53** DNS 및 **AWS Shield / WAF** 보호에도 활용
-- **AWS Outposts:** 온프레미스 데이터센터 내부에 AWS 인프라·서비스를 확장 배치
+## 3. 실전 함정 (오답 주의 Top 6)
+
+1. **"특정 IP를 차단(Deny)해야 한다"** → Security Group은 Deny 규칙이 없으므로 **Network ACL**이 정답.
+2. **"EBS는 리전 전체의 여러 EC2에 동시 연결된다"** → **거짓(X)**. EBS는 **단일 AZ** 종속이며, 다중 AZ 공유 파일시스템은 **EFS**.
+3. **"EC2를 중지(Stop)했다 다시 켜면 Instance Store 데이터가 유지된다"** → **거짓(X)**. 재부팅(Reboot)은 유지되지만 **중지(Stop)/종료(Terminate) 시 소멸**한다.
+4. **"중요한 프로덕션 데이터베이스에 Spot Instance를 사용한다"** → **거짓(X)**. Spot은 2분 알림 후 중단될 수 있어 배치·상태 비저장(Stateless) 작업에만 적합.
+5. **"CloudFront는 가용 영역(AZ)에 콘텐츠를 캐싱한다"** → **거짓(X)**. CloudFront는 전 세계 **엣지 로케이션(Edge Location)** 을 사용한다.
+6. **"AWS Direct Connect는 기본적으로 트래픽을 암호화한다"** → **거짓(X)**. 전용 물리 회선으로 보안을 높이지만 기본 암호화는 없으며, 암호화가 필요하면 **VPN과 병행**한다.
 
 ---
 
-## Module 5. Networking (네트워킹)
-- **Amazon VPC (Virtual Private Cloud):** 논리적으로 격리된 가상 네트워크 공간
-  - **Public Subnet:** **Internet Gateway (IGW)** 를 통해 외부 인터넷과 직접 통신 가능 (웹 서버 등)
-  - **Private Subnet:** 외부 직접 접근 차단 (DB, 내부 애플리케이션), 외부 통신 필요 시 NAT Gateway 경유
-- **하이브리드 연결:**
-  - **AWS Site-to-Site VPN:** 공용 인터넷 위 암호화 터널 (빠른 구축)
-  - **AWS Direct Connect:** 온프레미스 ↔ AWS 간 **전용 물리 회선** (안정적 대역폭, 저지연, 보안 강화)
-- **네트워크 보안 계층 비교 (시험 단골!):**
+## 4. 실전 미니 퀴즈 (자가 점검 6문항)
 
-| 구분 | Security Group (보안 그룹) | Network ACL (NACL) |
-| :--- | :--- | :--- |
-| **적용 단위** | 인스턴스(ENI) 레벨 | 서브넷 레벨 |
-| **상태 유지** | **Stateful** (인바운드 허용 시 응답 아웃바운드 자동 허용) | **Stateless** (인바운드·아웃바운드 각각 규칙 명시 필요) |
-| **규칙 유형** | **Allow(허용) 규칙만** 지원 | **Allow(허용) + Deny(거부)** 모두 지원 |
-| **평가 방식** | 모든 규칙을 종합 평가 | 번호 순서대로 평가 (일치 시 즉시 적용) |
+**Q1.** 트래픽 패턴을 예측하기 어렵고, 객체별 액세스 빈도가 수시로 바뀌는 대용량 이미지를 운영 부담 없이 가장 비용 효율적으로 저장할 S3 클래스는?
+<details>
+<summary>정답 및 해설 보기</summary>
 
-- **Amazon Route 53:** 고가용성 DNS 웹 서비스 (도메인 이름을 IP 주소로 변환)
+- **정답:** `S3 Intelligent-Tiering`
+- **해설:** 액세스 패턴이 불규칙하거나 예측 불가할 때 자동으로 최적의 액세스 계층으로 이동시켜 비용을 절감한다.
+</details>
+
+**Q2.** 여러 가용 영역(AZ)에 분산 배치된 Linux EC2 인스턴스들이 하나의 공통 파일 디렉터리에 동시에 읽기/쓰기를 수행해야 한다. 가장 적합한 서비스는?
+<details>
+<summary>정답 및 해설 보기</summary>
+
+- **정답:** `Amazon EFS`
+- **해설:** 다중 AZ·다중 Linux EC2 동시 마운트 공유 파일 스토리지(NFS)는 EFS. (EBS는 단일 AZ, S3는 객체 스토리지)
+</details>
+
+**Q3.** VPC 내 특정 서브넷으로 들어오는 의심스러운 IP 대역의 트래픽을 명시적으로 차단(Deny)하려고 한다. 어떤 기능을 사용해야 하는가?
+<details>
+<summary>정답 및 해설 보기</summary>
+
+- **정답:** `Network ACL (NACL)`
+- **해설:** Security Group은 Allow 규칙만 지원하므로 명시적 Deny가 필요하면 서브넷 단위의 NACL을 사용한다.
+</details>
+
+**Q4.** 주문 서비스와 결제 서비스가 서로 직접 호출하지 않고, 주문이 폭주해도 메시지가 유실되지 않도록 비동기 큐로 느슨하게 결합(Decouple)하려고 한다. 적합한 서비스는?
+<details>
+<summary>정답 및 해설 보기</summary>
+
+- **정답:** `Amazon SQS`
+- **해설:** 큐 기반 느슨한 결합은 SQS. 여러 구독자에게 동시에 알림을 푸시(Pub/Sub)하는 경우는 SNS.
+</details>
+
+**Q5.** 컨테이너 기반 애플리케이션을 운영하되, 기반이 되는 EC2 서버의 프로비저닝·패치·크기 조정 부담을 완전히 없애고 싶다. ECS/EKS와 함께 선택해야 할 컴퓨팅 엔진은?
+<details>
+<summary>정답 및 해설 보기</summary>
+
+- **정답:** `AWS Fargate`
+- **해설:** Fargate는 ECS/EKS용 서버리스 컨테이너 컴퓨팅 엔진이다.
+</details>
+
+**Q6.** 법적 규정으로 7년간 보관해야 하는 감사 로그가 있다. 거의 조회할 일이 없으며, 조회 요청 시 12시간 이내 복구만 되면 된다. 가장 저렴한 S3 스토리지 클래스는?
+<details>
+<summary>정답 및 해설 보기</summary>
+
+- **정답:** `S3 Glacier Deep Archive`
+- **해설:** 연 1~2회 미만 액세스 + 12시간 복구 허용 조건에서 최저 비용 스토리지 클래스다.
+</details>
 
 ---
 
-## Module 6. Storage (스토리지)
-- **스토리지 3종 핵심 비교:**
-
-| 서비스 | 유형 | 특징 및 주요 용도 |
-| :--- | :--- | :--- |
-| **Amazon EBS** | 블록 스토리지 | 단일 EC2 인스턴스에 연결되는 가상 하드 드라이브 (동일 AZ 내, 스냅샷으로 S3 백업) |
-| **Amazon EFS** | 파일 스토리지 | **여러 EC2 인스턴스(다중 AZ)** 에서 동시에 마운트 가능한 관리형 NFS 파일 시스템 (Linux) |
-| **Amazon S3** | 객체 스토리지 | 리전 단위 무제한 확장, **99.999999999% (11 9s) 내구성**, 정적 웹 호스팅·이미지/로그/데이터 레이크 |
-
-- *(참고)* **EC2 Instance Store:** 호스트 물리 서버에 직결된 **임시(Ephemeral)** 블록 스토리지 — 인스턴스 중지/종료 시 데이터 소멸
-- **Amazon S3 주요 스토리지 클래스:**
-  - `S3 Standard`: 자주 액세스하는 데이터 (최소 3개 AZ)
-  - `S3 Intelligent-Tiering`: 액세스 패턴이 불규칙/변화할 때 자동으로 비용 최적 티어로 이동
-  - `S3 Standard-IA` / `One Zone-IA`: 드물게 액세스하지만 즉시 조회 필요 (One Zone-IA는 단일 AZ, 재생성 가능한 백업)
-  - `S3 Glacier Instant / Flexible / Deep Archive`: 장기 아카이브 보관 (조회 지연 시간: 밀리초 → 분/시간 → 12시간, Deep Archive가 최저 비용)
-
----
-
-## 다음 학습 범위
-- **Module 7 ~ 13:** Databases (RDS/DynamoDB/Aurora/Redshift) → AI/ML & Analytics → Security (Shared Responsibility, IAM) → Monitoring & Governance (CloudWatch/CloudTrail) → Pricing & Support → Migration → Well-Architected Framework
+## 다음 목표
+- `Module 7 (Databases)` ~ `Module 13 (Well-Architected)` 완주 후 동일 포맷으로 Part 2 실전 정리 추가
