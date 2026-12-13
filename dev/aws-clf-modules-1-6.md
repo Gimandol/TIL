@@ -14,10 +14,10 @@ AWS Skill Builder `AWS Cloud Practitioner Essentials` (13모듈 과정) **Module
 | :--- | :--- |
 | 고정비(CapEx) → 변동비(OpEx), 용량 예측 불필요, 규모의 경제 | **클라우드 컴퓨팅 6가지 장점** |
 | 약정 없음, 단기·예측 불가 트래픽 | **EC2 On-Demand** |
-| 1/3년 사용량(\$/시간) 약정, **EC2·Fargate·Lambda 걸쳐 유연 적용** | **Compute Savings Plans** |
+| 1/3년 사용량(\$/시간) 약정, **EC2·Fargate·Lambda 걸쳐 유연 적용** (최대 66% 절감) | **Compute Savings Plans** *(특정 리전·인스턴스 패밀리 고정 시 최대 72% → EC2 Instance Savings Plans)* |
 | 1/3년 특정 인스턴스 유형/리전 약정, 안정적 상시 워크로드 | **Reserved Instances (RI)** |
 | **중단 허용(Fault-tolerant)**, 배치/분석, 최대 **90% 할인** | **EC2 Spot Instances** |
-| 기존 소켓/코어 라이선스(**BYOL**), 물리 서버 단독 점유, 규정 준수 | **EC2 Dedicated Hosts** |
+| 기존 소켓/코어 라이선스(**BYOL**), 물리 서버 단독 점유·가시성, 규정 준수 | **EC2 Dedicated Hosts** *(라이선스 언급 없이 하드웨어 격리만 요구 시 Dedicated Instances도 후보)* |
 | 트래픽 증감에 맞춰 EC2 **자동 추가/제거** | **Amazon EC2 Auto Scaling** |
 | 들어오는 트래픽을 여러 EC2/타깃에 **분산**, 단일 진입점 | **Elastic Load Balancing (ELB)** |
 | 컴포넌트 간 **느슨한 결합(Decoupling)**, 메시지 **큐(Queue)** | **Amazon SQS** |
@@ -42,7 +42,7 @@ AWS Skill Builder `AWS Cloud Practitioner Essentials` (13모듈 과정) **Module
 | 무제한 **객체 스토리지**, **11 9s(99.999999999%) 내구성**, 리전 단위 | **Amazon S3** |
 | 액세스 패턴을 모르거나 불규칙하게 변할 때 자동 비용 최적화 | **S3 Intelligent-Tiering** |
 | 드물게 조회하지만 **즉시 액세스** 필요 / 재생성 가능한 저비용 단일 AZ | **S3 Standard-IA** / **S3 One Zone-IA** |
-| 장기 보관 아카이브 (**밀리초 / 분~시간 / 12시간·최저가**) | **S3 Glacier Instant / Flexible / Deep Archive** |
+| 장기 보관 아카이브 (**밀리초 / 분~시간 / 12시간 이내(Standard)~48시간(Bulk)·최저가**) | **S3 Glacier Instant / Flexible / Deep Archive** |
 
 ---
 
@@ -53,7 +53,7 @@ AWS Skill Builder `AWS Cloud Practitioner Essentials` (13모듈 과정) **Module
 | :--- | :--- | :--- |
 | **적용 범위** | 인스턴스(ENI) 레벨 | 서브넷 레벨 |
 | **상태 유지** | **Stateful** (인바운드 허용 시 응답 자동 허용) | **Stateless** (인바운드·아웃바운드 각각 규칙 필요) |
-| **허용/거부 규칙** | **Allow만 가능** (기본 전체 거부) | **Allow + Deny 모두 가능** |
+| **허용/거부 규칙** | **Allow만 가능** (기본: 인바운드 전체 거부 / 아웃바운드 전체 허용) | **Allow + Deny 모두 가능** (기본 NACL: 전체 허용 / 커스텀 NACL: 규칙 추가 전 전체 거부) |
 | **규칙 평가** | 모든 규칙을 종합 평가 | **낮은 번호부터 순서대로** 평가 (일치 시 종료) |
 | **실전 출제 포인트** | 기본 방화벽 역할 | **"특정 악성 IP 대역을 명시적으로 차단(Deny)"** 나오면 무조건 NACL |
 
@@ -69,7 +69,7 @@ AWS Skill Builder `AWS Cloud Practitioner Essentials` (13모듈 과정) **Module
 ```
 [자주 액세스 / 비쌈]                                           [장기 아카이브 / 최저가]
 S3 Standard → Intelligent-Tiering → Standard-IA / One Zone-IA → Glacier Instant → Glacier Flexible → Glacier Deep Archive
-                                                                  (밀리초)         (분~시간)          (최대 12시간)
+                                                                  (밀리초)         (분~시간)          (12시간 이내~48시간)
 ```
 
 ---
